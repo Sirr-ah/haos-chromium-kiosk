@@ -1,0 +1,28 @@
+THIRD-PARTY NOTICES AND ATTRIBUTION
+
+This project is an original, clean-room implementation inspired by prior
+Home Assistant OS kiosk projects. No code was copied verbatim without audit,
+and all security configurations were redesigned from least-privilege principles.
+
+Upstream references consulted for architectural context:
+
+1. puterboy/HAOS-kiosk
+   Repository: https://github.com/puterboy/HAOS-kiosk
+   Author: Jeff Kosowsky (puterboy)
+   Notes: Pioneered local Xorg kiosk rendering directly on Home Assistant OS
+   hosts using X-Windows, Openbox, and Luakit.
+
+2. speedy3wk/haos-chromium-kiosk
+   Repository: https://github.com/speedy3wk/haos-chromium-kiosk
+   License: MIT License
+   Notes: Demonstrated Chromium-based kiosk rendering on HAOS with Intel VA-API
+   hardware acceleration, display reconnect handling, and watchdog recovery.
+
+3. Welizard-bot/HAOS-kiosk
+   Repository: https://github.com/Welizard-bot/HAOS-kiosk
+   Notes: Referenced as an upstream fork/mirror context during architecture audit
+   (repository was not publicly accessible at audit time).
+
+All packaged system software (Debian, Chromium, Mesa, Intel VA-API drivers,
+X.Org, Openbox, Home Assistant Base Images / S6-Overlay / Bashio) remains
+subject to its respective upstream licenses.

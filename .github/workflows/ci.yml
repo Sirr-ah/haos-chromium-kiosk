@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-lint:
+    name: Validate Config & Lint Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --no-cache-dir pyyaml
+
+      - name: Validate HA app config, schema, Dockerfile, and security invariants
+        run: python3 tests/validate_config.py
+
+      - name: Lint shell scripts with ShellCheck
+        uses: ludeeus/action-shellcheck@master
+        with:
+          severity: warning
+          additional_files: >-
+            haos_chromium_kiosk/rootfs/etc/s6-overlay/scripts/init-kiosk.sh
+            haos_chromium_kiosk/rootfs/etc/s6-overlay/s6-rc.d/xorg/run
+            haos_chromium_kiosk/rootfs/etc/s6-overlay/s6-rc.d/xorg/finish
+            haos_chromium_kiosk/rootfs/etc/s6-overlay/s6-rc.d/display-manager/run
+            haos_chromium_kiosk/rootfs/etc/s6-overlay/s6-rc.d/display-manager/finish
+            haos_chromium_kiosk/rootfs/etc/s6-overlay/s6-rc.d/chromium-kiosk/run
+            haos_chromium_kiosk/rootfs/etc/s6-overlay/s6-rc.d/chromium-kiosk/finish
+
+      - name: Lint Dockerfile with Hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: haos_chromium_kiosk/Dockerfile
+
+      - name: Run host-level runtime recovery tests
+        run: bash tests/test_runtime.sh
+
+  build-scan-test-amd64:
+    name: Build, Scan & Test AMD64 Container
+    needs: validate-and-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build AMD64 container image (without injecting BUILD_FROM)
+        uses: docker/build-push-action@v6
+        with:
+          context: haos_chromium_kiosk
+          file: haos_chromium_kiosk/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: haos-chromium-kiosk:ci-amd64
+          build-args: |
+            BUILD_ARCH=amd64
+            BUILD_VERSION=ci
+
+      - name: Verify installed binaries and non-root user inside container
+        run: |
+          docker run --rm --entrypoint /bin/bash haos-chromium-kiosk:ci-amd64 -c '
+            set -euo pipefail
+            id kiosk
+            test -x /usr/lib/xorg/Xorg
+            test -x /usr/bin/with-contenv
+            command -v setpriv
+            command -v xhost
+            command -v xrandr
+            command -v xset
+            command -v vainfo
+            command -v glxinfo
+            command -v unclutter-xfixes
+            chromium --version
+            openbox --version
+            test -f /etc/chromium/policies/managed/kiosk-policy.json
+            test -f /usr/local/share/kiosk/reconnecting.html
+          '
+
+      - name: Run startup, crash recovery & connectivity tests inside container
+        run: |
+          docker run --rm \
+            --entrypoint /bin/bash \
+            -v "${GITHUB_WORKSPACE}/tests/test_runtime.sh:/tmp/test_runtime.sh:ro" \
+            haos-chromium-kiosk:ci-amd64 \
+            -c 'bash /tmp/test_runtime.sh'
+
+      - name: Scan container image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: haos-chromium-kiosk:ci-amd64
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL

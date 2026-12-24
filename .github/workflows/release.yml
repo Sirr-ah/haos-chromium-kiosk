@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release-amd64:
+    name: Build & Publish Prebuilt AMD64 Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate configuration & security invariants
+        run: |
+          python3 -m pip install --no-cache-dir pyyaml
+          python3 tests/validate_config.py
+
+      - name: Extract and verify release version matches config.yaml
+        id: meta
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          CFG_VERSION="$(python3 -c 'import yaml; print(yaml.safe_load(open("haos_chromium_kiosk/config.yaml"))["version"])')"
+          CFG_IMAGE="$(python3 -c 'import yaml; print(yaml.safe_load(open("haos_chromium_kiosk/config.yaml"))["image"])')"
+          OWNER_LOWER="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          EXPECTED_IMAGE="ghcr.io/${OWNER_LOWER}/haos-chromium-kiosk-amd64"
+          RESOLVED_CFG_IMAGE="${CFG_IMAGE/\{arch\}/amd64}"
+          if [[ "${VERSION}" != "${CFG_VERSION}" ]]; then
+            echo "ERROR: Git tag version (${VERSION}) does not match config.yaml version (${CFG_VERSION})" >&2
+            exit 1
+          fi
+          if [[ "${RESOLVED_CFG_IMAGE}" != "${EXPECTED_IMAGE}" ]]; then
+            echo "ERROR: config.yaml image (${RESOLVED_CFG_IMAGE}) does not match GHCR target (${EXPECTED_IMAGE})" >&2
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "image=${EXPECTED_IMAGE}" >> "${GITHUB_OUTPUT}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build local image for pre-publish security scan
+        uses: docker/build-push-action@v6
+        with:
+          context: haos_chromium_kiosk
+          file: haos_chromium_kiosk/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
+          build-args: |
+            BUILD_ARCH=amd64
+            BUILD_VERSION=${{ steps.meta.outputs.version }}
+
+      - name: Scan release image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL
+
+      - name: Push versioned and latest AMD64 images to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: haos_chromium_kiosk
+          file: haos_chromium_kiosk/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
+            ${{ steps.meta.outputs.image }}:latest
+          build-args: |
+            BUILD_ARCH=amd64
+            BUILD_VERSION=${{ steps.meta.outputs.version }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true

@@ -1,0 +1,43 @@
+configuration:
+  dashboard_url:
+    name: "Dashboard URL"
+    description: "Home Assistant URL to open in fullscreen kiosk mode (default uses internal Supervisor DNS: http://homeassistant:8123)."
+  display_output:
+    name: "Display Output"
+    description: "XRandR display output name (e.g., eDP-1, DP-1, HDMI-1). Leave as 'auto' to automatically detect the internal laptop display or primary connected monitor."
+  display_timeout:
+    name: "Display Timeout (seconds)"
+    description: "Idle seconds before turning off the display via DPMS (does not suspend the host). Set to 0 to keep the display awake indefinitely."
+  display_brightness:
+    name: "Display Brightness (%)"
+    description: "Target display brightness percentage (5-100). Uses hardware backlight control when supported, falling back to XRandR dimming."
+  night_dimming:
+    name: "Night-Time Dimming"
+    description: "Automatically reduce display brightness during configured night hours."
+  night_brightness:
+    name: "Night Brightness (%)"
+    description: "Target display brightness percentage (5-100) during night-time dimming hours."
+  night_start:
+    name: "Night Dimming Start (HH:MM)"
+    description: "24-hour local time when night-time dimming begins (e.g., 22:00)."
+  night_end:
+    name: "Night Dimming End (HH:MM)"
+    description: "24-hour local time when daytime brightness is restored (e.g., 07:00)."
+  browser_zoom:
+    name: "Browser Zoom (%)"
+    description: "Page zoom / scale factor percentage (50-200)."
+  hide_cursor:
+    name: "Hide Cursor"
+    description: "Automatically hide the mouse/trackpad cursor after 2 seconds of inactivity."
+  hardware_acceleration:
+    name: "Hardware Acceleration"
+    description: "GPU rendering mode: 'auto' uses Intel/Mesa GPU acceleration with automatic software fallback, 'enabled' forces GPU mode, 'disabled' forces SwiftShader software rendering."
+  dark_mode:
+    name: "Dark Mode"
+    description: "Prefer dark color scheme in Chromium and on the reconnecting screen."
+  auto_recovery:
+    name: "Automatic Recovery"
+    description: "Automatically restart Chromium after crashes (with bounded exponential backoff) and reconnect when Home Assistant becomes available."
+  log_level:
+    name: "Log Level"
+    description: "Logging verbosity for kiosk scripts."

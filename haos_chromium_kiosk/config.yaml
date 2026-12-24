@@ -1,0 +1,92 @@
+name: "HAOS Chromium Kiosk"
+version: "1.0.0"
+slug: "haos_chromium_kiosk"
+description: "Lightweight, hardware-accelerated Chromium kiosk for local Home Assistant OS displays"
+url: "https://github.com/Sirr-ah/haos-chromium-kiosk"
+arch:
+  - amd64
+startup: application
+boot: auto
+init: false
+image: "ghcr.io/sirr-ah/haos-chromium-kiosk-{arch}"
+
+# Least-privilege hardware access (documented in docs/SECURITY.md)
+# - full_access is intentionally omitted (false)
+# - host_network is intentionally omitted (false); uses Supervisor DNS (http://homeassistant:8123)
+# - apparmor remains enabled (true)
+apparmor: true
+video: true
+udev: true
+ulimits:
+  nofile:
+    soft: 65536
+    hard: 65536
+devices:
+  - /dev/dri/card0
+  - /dev/dri/card1
+  - /dev/dri/renderD128
+  - /dev/fb0
+  - /dev/tty0
+  - /dev/tty1
+  - /dev/tty7
+  - /dev/input/mice
+  - /dev/input/event0
+  - /dev/input/event1
+  - /dev/input/event2
+  - /dev/input/event3
+  - /dev/input/event4
+  - /dev/input/event5
+  - /dev/input/event6
+  - /dev/input/event7
+  - /dev/input/event8
+  - /dev/input/event9
+  - /dev/input/event10
+  - /dev/input/event11
+  - /dev/input/event12
+  - /dev/input/event13
+  - /dev/input/event14
+  - /dev/input/event15
+  - /dev/input/event16
+  - /dev/input/event17
+  - /dev/input/event18
+  - /dev/input/event19
+  - /dev/input/event20
+  - /dev/input/event21
+  - /dev/input/event22
+  - /dev/input/event23
+  - /dev/input/event24
+  - /dev/input/event25
+privileged:
+  - SYS_ADMIN
+
+options:
+  dashboard_url: "http://homeassistant:8123"
+  display_output: "auto"
+  display_timeout: 300
+  display_brightness: 80
+  night_dimming: false
+  night_brightness: 25
+  night_start: "22:00"
+  night_end: "07:00"
+  browser_zoom: 100
+  hide_cursor: true
+  hardware_acceleration: "auto"
+  dark_mode: true
+  auto_recovery: true
+  log_level: "info"
+
+schema:
+  dashboard_url: url
+  display_output: str
+  display_timeout: int(0,86400)
+  display_brightness: int(5,100)
+  night_dimming: bool
+  night_brightness: int(5,100)
+  night_start: "match(^([01][0-9]|2[0-3]):[0-5][0-9]$)"
+  night_end: "match(^([01][0-9]|2[0-3]):[0-5][0-9]$)"
+  browser_zoom: int(50,200)
+  hide_cursor: bool
+  hardware_acceleration: list(auto|enabled|disabled)
+  dark_mode: bool
+  auto_recovery: bool
+  log_level: list(debug|info|warning|error)

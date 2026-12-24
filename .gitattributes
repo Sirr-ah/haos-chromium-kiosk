@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.html text eol=lf
+Dockerfile text eol=lf
+run text eol=lf
+finish text eol=lf
+up text eol=lf
+type text eol=lf

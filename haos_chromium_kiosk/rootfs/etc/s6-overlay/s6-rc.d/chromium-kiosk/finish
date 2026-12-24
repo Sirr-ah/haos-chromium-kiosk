@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exit_code="${1:-0}"
+if [[ "${exit_code}" -ne 0 && "${exit_code}" -ne 256 ]]; then
+  printf '[chromium-kiosk] exited with code %s\n' "${exit_code}" >&2
+fi

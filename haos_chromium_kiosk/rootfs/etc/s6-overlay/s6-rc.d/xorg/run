@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Clean stale Xorg lock/socket files after unexpected power loss
+rm -f /tmp/.X0-lock /tmp/.X11-unix/X0
+
+exec /usr/lib/xorg/Xorg :0 \
+  vt7 \
+  -keeptty \
+  -nolisten tcp \
+  -noreset \
+  -logfile /tmp/Xorg.0.log \
+  -verbose 1

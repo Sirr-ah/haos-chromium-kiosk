@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Assistant Kiosk - Reconnecting</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --card: #1a1e26;
+      --fg: #eef2f6;
+      --muted: #98a2b3;
+      --accent: #18bcf2;
+      --border: #2a313e;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --fg: #18202c;
+        --muted: #5c6675;
+        --accent: #03a9f4;
+        --border: #dce2ec;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "DejaVu Sans", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 48px;
+      text-align: center;
+      max-width: 460px;
+      width: 90%;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 24px;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1.1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .status {
+      margin-top: 20px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1>Connecting to Home Assistant</h1>
+    <p>Home Assistant is currently unavailable. The kiosk will reconnect automatically as soon as it responds.</p>
+    <p class="status">Waiting for server&hellip;</p>
+  </main>
+</body>
+</html>
