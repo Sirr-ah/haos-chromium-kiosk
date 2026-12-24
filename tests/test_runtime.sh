@@ -89,9 +89,33 @@ exit 0
 EOF
 chmod +x "${MOCK_BIN}/glxinfo"
 
-# Helper to start a lightweight local HTTP server simulating Home Assistant
+# Helper to simulate Home Assistant reachability:
+# Uses a real local HTTP server when python3 is available (host CI),
+# or a state-file-driven mock curl when running inside the minimal container (which omits Python).
 MOCK_PORT=18123
+MOCK_HA_STATE_FILE="${TEST_TMP}/ha_online"
+USE_MOCK_CURL=0
+
+if ! command -v python3 >/dev/null 2>&1; then
+  USE_MOCK_CURL=1
+  cat > "${MOCK_BIN}/curl" <<EOF
+#!/usr/bin/env bash
+if [[ -f "${MOCK_HA_STATE_FILE}" ]]; then
+  printf '200'
+  exit 0
+else
+  printf '000'
+  exit 7
+fi
+EOF
+  chmod +x "${MOCK_BIN}/curl"
+fi
+
 start_mock_ha() {
+  if [[ "${USE_MOCK_CURL}" -eq 1 ]]; then
+    touch "${MOCK_HA_STATE_FILE}"
+    return 0
+  fi
   python3 -m http.server "${MOCK_PORT}" --bind 127.0.0.1 --directory "${TEST_TMP}" >/dev/null 2>&1 &
   MOCK_SERVER_PID=$!
   for _ in $(seq 1 20); do
@@ -105,6 +129,10 @@ start_mock_ha() {
 }
 
 stop_mock_ha() {
+  if [[ "${USE_MOCK_CURL}" -eq 1 ]]; then
+    rm -f "${MOCK_HA_STATE_FILE}"
+    return 0
+  fi
   if [[ -n "${MOCK_SERVER_PID}" ]] && kill -0 "${MOCK_SERVER_PID}" 2>/dev/null; then
     kill -TERM "${MOCK_SERVER_PID}" 2>/dev/null || true
     wait "${MOCK_SERVER_PID}" 2>/dev/null || true

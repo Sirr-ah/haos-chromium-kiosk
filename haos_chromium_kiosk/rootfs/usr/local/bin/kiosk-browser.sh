@@ -9,8 +9,9 @@
 
 set -euo pipefail
 
-# shellcheck source=/usr/local/lib/kiosk-common.sh
-source /usr/local/lib/kiosk-common.sh
+KIOSK_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
+# shellcheck source=../lib/kiosk-common.sh
+source "${KIOSK_LIB_DIR}/kiosk-common.sh"
 
 load_kiosk_env
 
@@ -183,7 +184,7 @@ launch_chromium() {
 
   log_info "Launching Chromium (${render_mode} rendering, zoom=${BROWSER_ZOOM}%, url=${target_url})."
 
-  if [[ "$(id -u)" -eq 0 ]] && id -u "${KIOSK_USER}" >/dev/null 2>&1; then
+  if [[ "$(id -u)" -eq 0 && "${KIOSK_USER}" != "root" ]] && id -u "${KIOSK_USER}" >/dev/null 2>&1; then
     setpriv --reuid="${KIOSK_USER}" --regid="${KIOSK_USER}" --init-groups -- \
       env "${env_args[@]}" "${CHROMIUM_BIN}" "${CHROMIUM_ARGS[@]}" &
   else

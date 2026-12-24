@@ -6,8 +6,9 @@
 
 set -euo pipefail
 
-# shellcheck source=/usr/local/lib/kiosk-common.sh
-source /usr/local/lib/kiosk-common.sh
+KIOSK_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)"
+# shellcheck source=../lib/kiosk-common.sh
+source "${KIOSK_LIB_DIR}/kiosk-common.sh"
 
 load_kiosk_env
 
