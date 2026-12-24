@@ -197,8 +197,8 @@ detect_gpu_mode() {
   if command -v glxinfo >/dev/null 2>&1; then
     local glx_out
     glx_out="$(DISPLAY="${DISPLAY:-:0}" glxinfo -B 2>/dev/null || true)"
-    if printf '%s\n' "${glx_out}" | grep -qi 'direct rendering: yes'; then
-      if ! printf '%s\n' "${glx_out}" | grep -qiE 'llvmpipe|softpipe|swrast'; then
+    if grep -qi 'direct rendering: yes' <<< "${glx_out}"; then
+      if ! grep -qiE 'llvmpipe|softpipe|swrast' <<< "${glx_out}"; then
         echo "gpu"
         return 0
       fi

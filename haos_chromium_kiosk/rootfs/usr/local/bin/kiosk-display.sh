@@ -71,7 +71,7 @@ select_display_output() {
   fi
 
   if [[ "${DISPLAY_OUTPUT}" != "auto" ]]; then
-    if printf '%s\n' "${connected_outputs}" | grep -qx "${DISPLAY_OUTPUT}"; then
+    if grep -qx "${DISPLAY_OUTPUT}" <<< "${connected_outputs}"; then
       echo "${DISPLAY_OUTPUT}"
       return 0
     fi
@@ -196,7 +196,7 @@ apply_brightness() {
 update_dpms_state_file() {
   local xset_out state="on"
   xset_out="$(xset q 2>/dev/null || true)"
-  if printf '%s\n' "${xset_out}" | grep -qiE 'Monitor is (Off|Standby|Suspend)'; then
+  if grep -qiE 'Monitor is (Off|Standby|Suspend)' <<< "${xset_out}"; then
     state="off"
   fi
   mkdir -p "${KIOSK_RUN_DIR}"
