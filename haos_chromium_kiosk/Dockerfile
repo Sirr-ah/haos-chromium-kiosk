@@ -6,7 +6,7 @@ ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie-2026.11.1
 FROM ${BUILD_FROM}
 
 ARG BUILD_ARCH="amd64"
-ARG BUILD_VERSION="1.0.0"
+ARG BUILD_VERSION="1.0.1"
 
 ENV DEBIAN_FRONTEND=noninteractive \
     DISPLAY=:0 \

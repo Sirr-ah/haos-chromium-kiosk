@@ -1,5 +1,5 @@
 name: "HAOS Chromium Kiosk"
-version: "1.0.0"
+version: "1.0.1"
 slug: "haos_chromium_kiosk"
 description: "Lightweight, hardware-accelerated Chromium kiosk for local Home Assistant OS displays"
 url: "https://github.com/Sirr-ah/haos-chromium-kiosk"

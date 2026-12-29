@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed Xorg startup failure (`xf86OpenConsole: Cannot open virtual console 7 (Operation not permitted)`) under Home Assistant OS Protection Mode by removing `vt7 -keeptty` and masking `/dev/tty0` with `/dev/null` inside a private mount namespace (`unshare --mount --propagation private`), allowing Xorg to drive Intel KMS (`/dev/dri/card0`) directly without mutating host `/dev/tty0`.
+- Added bounded restart delay (3s) in the `xorg` S6 finish hook to prevent log flooding if Xorg exits unexpectedly.
+
 ## 1.0.0
 
 - Initial release of **HAOS Chromium Kiosk** for bare-metal Home Assistant OS (AMD64).

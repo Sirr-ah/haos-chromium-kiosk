@@ -80,6 +80,8 @@ jobs:
             test -x /usr/lib/xorg/Xorg
             test -x /usr/bin/with-contenv
             command -v setpriv
+            command -v unshare
+            command -v mount
             command -v xhost
             command -v xrandr
             command -v xset
