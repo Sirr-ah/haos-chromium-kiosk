@@ -4,26 +4,12 @@ set -euo pipefail
 # Clean stale Xorg lock/socket files after unexpected power loss
 rm -f /tmp/.X0-lock /tmp/.X11-unix/X0
 
-# In Home Assistant OS containers (Protection Mode), cgroups deny access to host
-# virtual consoles (/dev/tty0..tty7). Xorg 21.1's xf86HasTTYs() checks whether
-# stat("/dev/tty0") has TTY_MAJOR (4); bind-mounting /dev/null over /dev/tty0
-# inside a private mount namespace makes xf86HasTTYs() return FALSE so Xorg
-# skips xf86OpenConsole() cleanly and drives Intel KMS (/dev/dri/card0) directly
-# without ever mutating or deleting /dev/tty0 on the host.
-if [[ -e /dev/tty0 ]] && command -v unshare >/dev/null 2>&1; then
-  exec unshare --mount --propagation private -- bash -c '
-    if ! mount --bind /dev/null /dev/tty0; then
-      printf "[xorg] Warning: failed to bind-mount /dev/null over /dev/tty0 in private namespace\n" >&2
-    fi
-    exec /usr/lib/xorg/Xorg :0 \
-      -nolisten tcp \
-      -noreset \
-      -logfile /tmp/Xorg.0.log \
-      -verbose 1 </dev/null
-  '
-fi
-
-exec /usr/lib/xorg/Xorg :0 \
+# In Home Assistant OS containers with Protection Mode and AppArmor enabled,
+# cgroups deny /dev/tty0..tty7 and AppArmor denies mount(). Preloading our
+# minimal libno-tty0.so shim solely for Xorg returns ENOENT on stat("/dev/tty0")
+# so Xorg's xf86HasTTYs() returns FALSE, skipping xf86OpenConsole() cleanly and
+# driving Intel KMS (/dev/dri/card0) directly without touching host /dev/tty0.
+exec env LD_PRELOAD=/usr/local/lib/libno-tty0.so /usr/lib/xorg/Xorg :0 \
   -nolisten tcp \
   -noreset \
   -logfile /tmp/Xorg.0.log \

@@ -92,6 +92,16 @@ jobs:
             openbox --version
             test -f /etc/chromium/policies/managed/kiosk-policy.json
             test -f /usr/local/share/kiosk/reconnecting.html
+            test -x /usr/local/lib/libno-tty0.so
+            # Verify libno-tty0.so hides an existing /dev/tty0 from stat() while leaving /dev/null visible
+            touch /dev/tty0
+            test -e /dev/tty0
+            LD_PRELOAD=/usr/local/lib/libno-tty0.so bash -c "test -e /dev/null"
+            if LD_PRELOAD=/usr/local/lib/libno-tty0.so bash -c "test -e /dev/tty0"; then
+              echo "FAIL: libno-tty0.so did not hide /dev/tty0" >&2
+              exit 1
+            fi
+            rm -f /dev/tty0
           '
 
       - name: Run startup, crash recovery & connectivity tests inside container

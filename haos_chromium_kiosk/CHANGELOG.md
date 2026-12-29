@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Replaced private mount-namespace `unshare`/`mount` (blocked by HAOS default AppArmor profile) with a minimal multi-stage compiled `LD_PRELOAD` shim (`libno-tty0.so`) scoped exclusively to Xorg, returning `ENOENT` for `stat("/dev/tty0")` so Xorg skips `xf86OpenConsole()` cleanly while keeping AppArmor and HAOS Protection Mode enabled and leaving host `/dev/tty0` completely untouched.
+
 ## 1.0.1
 
 - Fixed Xorg startup failure (`xf86OpenConsole: Cannot open virtual console 7 (Operation not permitted)`) under Home Assistant OS Protection Mode by removing `vt7 -keeptty` and masking `/dev/tty0` with `/dev/null` inside a private mount namespace (`unshare --mount --propagation private`), allowing Xorg to drive Intel KMS (`/dev/dri/card0`) directly without mutating host `/dev/tty0`.
